@@ -28,6 +28,6 @@ Los tres planes (Cuidado Esencial, Preferencial e Integral) se cargaron a partir
 
 1. En [vercel.com](https://vercel.com) → **Add New… → Project** → importar el repositorio `Bot_Comercial`.
 2. Framework: **Other**. Sin comando de build. **Deploy**.
-3. La raíz del sitio abre la demo (`vercel.json` redirige `/` a `demo/demo-bot-comercial.html`). Cada cambio en `main` se publica solo.
+3. La raíz del sitio (`index.html`) redirige a `demo/demo-bot-comercial.html`. Cada cambio en `main` se publica solo.
 
 La versión publicada usa la base de ex asegurados de ejemplo. No cargar la URL ni la clave de Supabase en el código: con el link público, cualquiera podría consultar nombres por CI.
