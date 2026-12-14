@@ -366,21 +366,26 @@ async function block1(){
 }
 /* ---------- Bloque 2: identificación ---------- */
 async function block2(){
-  await askText('¡Genial! ¿Cuál es tu nombre y apellido?', async t => {
+  S.personas = [{rol:'Titular'}];
+  // Ex asegurado: primero la CI; el nombre sale del registro y solo se pide si no se encuentra.
+  if(L().exAsegurado === 'Sí') return askCI(0);
+  await pedirNombre('¡Genial! ¿Cuál es tu nombre y apellido?');
+}
+async function pedirNombre(pregunta){
+  await askText(pregunta, async t => {
     if(/\d/.test(t) || t.trim().length < 3) return noEntendi('Escribí tu nombre y apellido, por ejemplo: Ana López.');
     S.miss = 0; L().nombre = titleCase(t);
-    S.personas = [{nombre:L().nombre, rol:'Titular'}];
-    if(L().exAsegurado === 'Sí') return askCI(0);
+    S.personas[0].nombre = L().nombre;
     await block3();
   }, {placeholder:'Nombre y apellido'});
 }
 async function askCI(intentos){
-  await askText('Ingresá tu número de documento, solo números.', async t => {
+  await askText(intentos === 0 ? '¡Qué bueno que vuelvas! Para buscar tu registro, ingresá tu número de cédula (CI), solo números.' : 'Ingresá tu número de documento, solo números.', async t => {
     const v = t.trim();
     if(!/^\d{5,8}$/.test(v)){
       if(intentos < 2){ await say('Ese número no parece válido. Escribilo solo con números, sin puntos ni guiones (entre 5 y 8 dígitos).'); return askCI(intentos+1); }
       await say('No pude validar el documento, así que avancemos como solicitud nueva.');
-      return block3();
+      return pedirNombre('¿Cuál es tu nombre y apellido?');
     }
     L().ci = v; await consultaBD(v);
   }, {placeholder:'Solo números'});
@@ -418,16 +423,16 @@ async function consultaBD(ci){
   if(reg === 'TIMEOUT'){
     if(!usaSupabase) log(`✖ Sin respuesta tras ${C.TIMEOUT_BD} s (simulado) → continúa como solicitud nueva`);
     await say('No encontramos un registro previo, así que avancemos como solicitud nueva.');
-    return block3();
+    return pedirNombre('¿Cuál es tu nombre y apellido?');
   }
   if(!reg){
     if(!usaSupabase) log('← 404 no encontrado');
     await say('No encontramos un registro previo, así que avancemos como solicitud nueva.');
-    return block3();
+    return pedirNombre('¿Cuál es tu nombre y apellido?');
   }
   if(!usaSupabase) log(`← 200 encontrado: ${reg.nombre} · ${reg.planAnterior} · baja ${reg.baja}`);
   await ask(`Encontramos tu registro. ¿Sos ${reg.nombre}?`, ['Sí, soy yo','No'], async opt => {
-    if(opt === 'No'){ await say('Entendido. Avancemos como solicitud nueva.'); return block3(); }
+    if(opt === 'No'){ await say('Entendido. Avancemos como solicitud nueva.'); return pedirNombre('¿Cuál es tu nombre y apellido?'); }
     L().nombre = reg.nombre;
     S.personas[0].nombre = reg.nombre;
     S.personas[0].nacConocida = reg.nacimiento;
