@@ -1,6 +1,0 @@
-{
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/", "destination": "/demo/demo-bot-comercial.html" }
-  ]
-}
