@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo · Bot comercial (seguro médico)</title>
+<style>
+:root{--bg:#eef0f3;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--brand:#0f766e;--chatbg:#ece5dd;--me:#dcf8c6;--card:#fff;--link:#0369a1}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#0f172a;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600}
+.badge{background:#f59e0b;color:#111;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+header .sp{flex:1}
+header button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+header button:hover{background:#334155}
+header .lbl{font-size:12px;color:#94a3b8}
+.disclaimer{background:#fffbeb;color:#78350f;font-size:12.5px;padding:6px 20px;border-bottom:1px solid #fde68a}
+main{display:grid;grid-template-columns:minmax(320px,410px) 1fr;gap:18px;padding:18px;max-width:1320px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.phone{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(15,23,42,.18);overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 120px);min-height:560px;border:8px solid #111827}
+.phone-top{background:var(--brand);color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.avatar{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:800}
+.phone-top .t1{font-weight:600;font-size:15px}.phone-top .t2{font-size:12px;opacity:.85}
+.chat{flex:1;overflow-y:auto;background:var(--chatbg);padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:86%;padding:7px 10px;border-radius:10px;font-size:14px;line-height:1.42;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.msg a{color:var(--link)}
+.bot{background:#fff;align-self:flex-start;border-top-left-radius:2px}
+.me{background:var(--me);align-self:flex-end;border-top-right-radius:2px}
+.tpl{display:block;font-size:10.5px;color:#7c3aed;font-weight:600;margin-bottom:3px}
+.sys{align-self:center;background:#fff8e1;color:#6b4f07;font-size:12px;border-radius:8px;padding:4px 10px;max-width:94%;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.file{display:flex;gap:10px;align-items:center}
+.file .ic{width:34px;height:40px;background:#ef4444;color:#fff;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:700}
+.file small{color:var(--muted)}
+.btns{display:flex;flex-direction:column;gap:4px;align-self:flex-start;width:78%}
+.btns button{background:#fff;border:none;color:var(--link);padding:8px;border-radius:8px;font-size:14px;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.08);text-align:center}
+.btns button:hover:not(:disabled){background:#f0f9ff}
+.btns button:disabled{color:#9ca3af;cursor:default}
+.btns .listhdr{font-size:11px;color:var(--muted);padding:2px 4px}
+.typing{align-self:flex-start;background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.composer{display:flex;gap:8px;padding:8px;background:#f0f0f0}
+.composer input{flex:1;border:none;border-radius:20px;padding:10px 14px;font-size:14px;outline:none}
+.composer button{border:none;background:var(--brand);color:#fff;border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:16px}
+.composer input:disabled,.composer button:disabled{opacity:.55}
+.crm{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.08);padding:14px 16px}
+.card h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+.card h3+*{margin-top:0}
+.lead-head{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.lead-head h2{margin:2px 0 0;font-size:20px}
+.lead-head .grow{flex:1;min-width:180px}
+.muted{color:var(--muted);font-size:12px}
+.kv{font-size:13px}.kv b{display:block;font-size:14px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.on{background:#dcfce7;color:#166534}.pill.off{background:#fee2e2;color:#991b1b}
+.pipeline{display:flex;gap:4px;margin-top:12px;flex-wrap:wrap}
+.stage{flex:1;min-width:92px;font-size:11px;padding:6px 6px;background:#f1f5f9;color:#64748b;text-align:center;border-radius:6px;line-height:1.2}
+.stage.done{background:#ccfbf1;color:#115e59}
+.stage.cur{background:var(--brand);color:#fff;font-weight:700}
+.stage.side{background:#f8fafc;border:1px dashed #cbd5e1}
+.stage.side.cur{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{background:#eef2ff;color:#3730a3;font-size:12px;padding:2px 8px;border-radius:6px}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+@media(max-width:1150px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--muted);width:42%}
+td:last-child{white-space:pre-wrap;word-break:break-word}
+tr.flash td{animation:fl 1.6s ease}
+@keyframes fl{0%{background:#fef08a}100%{background:transparent}}
+.empty{color:#cbd5e1}
+ul.tasks{list-style:none;margin:0 0 12px;padding:0;font-size:13px}
+ul.tasks li{padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+ul.tasks li.urg{border-color:#fca5a5;background:#fef2f2}
+.note{font-size:12.5px;background:#fefce8;border:1px solid #fef08a;border-radius:8px;padding:7px 9px;margin-bottom:6px;white-space:pre-wrap}
+.note .muted{display:block;margin-bottom:2px}
+.log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:#334155;background:#f8fafc;border-radius:6px;padding:6px 8px;margin-bottom:4px;word-break:break-all}
+.help{font-size:13px;line-height:1.5}
+.help code{background:#f1f5f9;padding:1px 5px;border-radius:4px}
+details summary{cursor:pointer;font-size:13px;font-weight:600}
+.cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.cfg label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.cfg input{font-size:13px;padding:5px 7px;border:1px solid var(--line);border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bot comercial · Demo</h1><span class="badge">PROTOTIPO</span>
+  <span class="sp"></span>
+  <button id="btnReset" title="Empezar una conversación nueva">↺ Reiniciar</button>
+  <span class="lbl">Simular que el prospecto no responde:</span>
+  <button data-day="1">Día 1</button><button data-day="3">Día 3</button><button data-day="7">Día 7</button>
+</header>
+<div class="disclaimer">Demo con datos de ejemplo. Planes, preguntas frecuentes, asesores y ex asegurados son ficticios y no son contenido aprobado por la aseguradora. El panel de la derecha simula lo que el bot guardaría en Kommo.</div>
+<main>
+  <section class="phone">
+    <div class="phone-top"><div class="avatar" id="avatar">O</div><div><div class="t1" id="chatTitle">Asistente</div><div class="t2">asistente virtual · en línea</div></div></div>
+    <div class="chat" id="chat"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <input id="inp" placeholder="Escribí un mensaje">
+      <button id="send" type="submit" aria-label="Enviar">➤</button>
+    </form>
+  </section>
+
+  <section class="crm">
+    <div class="card">
+      <div class="lead-head">
+        <div class="grow"><div class="muted" id="leadId">Lead · WhatsApp</div><h2 id="leadName">Prospecto nuevo</h2></div>
+        <div class="kv"><span class="muted">Responsable</span><b id="resp">—</b></div>
+        <div class="kv"><span class="muted">Salesbot</span><b><span id="botState" class="pill on">activo</span></b></div>
+        <div class="kv"><span class="muted">Interés</span><b id="stars">—</b></div>
+      </div>
+      <div class="pipeline" id="pipeline"></div>
+      <div class="tags" id="tags"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Campos del lead</h3><table id="fields"></table></div>
+      <div class="card">
+        <h3>Tareas</h3><ul class="tasks" id="tasks"></ul>
+        <h3>Notas</h3><div id="notes"></div>
+        <h3 style="margin-top:12px">Integraciones</h3><div id="logs"></div>
+      </div>
+    </div>
+    <div class="card help">
+      <h3>Cómo probar</h3>
+      Respondé con los botones o escribiendo. Algunos casos para probar:<br>
+      • Elegí <b>Fui asegurado</b> y usá la CI <code>1234567</code>: el bot encuentra el registro y no vuelve a pedir la fecha de nacimiento.<br>
+      • CI <code>3456789</code>: encuentra a una persona de 68 años, fuera del rango de edad, y la deriva a un asesor.<br>
+      • CI <code>9999999</code>: la base no responde a tiempo y el bot sigue como solicitud nueva. Cualquier otra CI válida no se encuentra.<br>
+      • La demo ya consulta la base real de ex asegurados en Supabase (OamiCrm). Las CI de ejemplo de arriba solo funcionan si vaciás la URL y la clave de Supabase en la configuración de abajo y reiniciás. El panel de Integraciones muestra la llamada real.<br>
+      • En cualquier momento podés escribir <code>asesor</code>, <code>¿sos un bot?</code>, <code>cuánto cuesta</code> o <code>no quiero seguir</code>.<br>
+      • En el menú, probá las dudas (por ejemplo, <code>¿hay carencias?</code>) y las inquietudes (por ejemplo, <code>es caro</code>, dos veces seguidas).
+      <details style="margin-top:10px">
+        <summary>Configuración por cliente (se aplica al reiniciar)</summary>
+        <div class="cfg" id="cfg"></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===================== Configuración por cliente ===================== */
+const CONFIG = {
+  ASEGURADORA: 'Oami',
+  PRODUCTO: 'seguro médico',
+  EDAD_MIN: 0,
+  EDAD_MAX: 65,
+  EDAD_MIN_TITULAR: 18,
+  MAX_INTEGRANTES: 6,
+  ENDPOINT_BD: 'https://conector.ejemplo/ex-asegurados',
+  TIMEOUT_BD: 15,
+  SLA_RESPUESTA: 'dentro de 2 horas hábiles',
+  URL_PRIVACIDAD: 'https://ejemplo.com/privacidad',
+  URL_CONDICIONES: 'https://ejemplo.com/condiciones',
+  URL_FORMULARIO: '',
+  EQUIPO_ASESORES: 'Ana Benítez, Carlos Ortiz, Lucía Giménez',
+  // Supabase (proyecto OamiCrm): con estos dos datos, la CI se consulta en la base real.
+  // Si los vaciás en la configuración, la demo usa la base de ejemplo de abajo.
+  SUPABASE_URL: '',  // completar desde ⚙ Configuración
+  SUPABASE_ANON_KEY: ''
+};
+const CFG_LABELS = {ASEGURADORA:'Aseguradora',PRODUCTO:'Producto',EDAD_MIN:'Edad mínima',EDAD_MAX:'Edad máxima',EDAD_MIN_TITULAR:'Edad mínima del titular',MAX_INTEGRANTES:'Máx. integrantes (familiar)',SLA_RESPUESTA:'SLA de respuesta',URL_FORMULARIO:'Formulario oficial (vacío = lo cierra el asesor)',EQUIPO_ASESORES:'Equipo de asesores (round robin)',URL_PRIVACIDAD:'Política de privacidad',URL_CONDICIONES:'Condiciones',TIMEOUT_BD:'Timeout de la consulta (segundos)',SUPABASE_URL:'Supabase: Project URL',SUPABASE_ANON_KEY:'Supabase: clave pública (publishable)'};
+
+/* ===================== Base de contenido (EJEMPLO) ===================== */
+const PLANES = [
+  {nombre:'Plan Esencial', tipos:['Individual','Familiar'], edadMin:0, edadMax:65, folleto:'Folleto_Plan_Esencial.pdf',
+   cubre:'Consultas médicas, urgencias 24 h, laboratorio e imágenes básicas.', noCubre:'Internación programada ni cirugías de alta complejidad.'},
+  {nombre:'Plan Integral', tipos:['Individual','Familiar'], edadMin:0, edadMax:65, folleto:'Folleto_Plan_Integral.pdf',
+   cubre:'Todo lo del Plan Esencial, más internación, cirugías y maternidad (después de la carencia).', noCubre:'Tratamientos estéticos ni odontología avanzada.'},
+  {nombre:'Plan Familia Plus', tipos:['Familiar'], edadMin:0, edadMax:60, folleto:'Folleto_Plan_Familia_Plus.pdf',
+   cubre:'Cobertura Integral para todo el grupo, pediatría sin límite de consultas y odontología básica.', noCubre:'Integrantes que ingresen con más de 60 años.'}
+];
+const FAQ = [
+  {cat:'Cobertura', q:'¿Qué cubre el seguro?', kw:['cubre','cobertura','incluye','que tiene'], a:'Depende del plan. Todos incluyen consultas y urgencias. El Plan Integral suma internación, cirugías y maternidad.'},
+  {cat:'Carencias', q:'¿Desde cuándo puedo usar el seguro?', kw:['carencia','espera','desde cuando','cuando puedo usar','cuando empiezo'], a:'Las consultas y urgencias se usan desde el primer día. Internación y cirugías tienen una carencia de 6 meses, y maternidad de 10 meses.'},
+  {cat:'Edad', q:'¿Hasta qué edad puedo ingresar?', kw:['edad','anos','mayor','limite','jubilad'], a:'Se puede ingresar desde el nacimiento hasta los 65 años. El titular tiene que ser mayor de edad.'},
+  {cat:'Preexistencias', q:'¿Qué pasa si tengo una enfermedad previa?', kw:['preexist','enfermedad','condicion','diabet','hipertens','previa'], a:'Las preexistencias se declaran al pedir el plan y las evalúa el equipo médico de la aseguradora. Declararlas no significa un rechazo automático.'},
+  {cat:'Pagos', q:'¿Cómo se paga?', kw:['pago','pagar','tarjeta','debito','factura','cuota','transferencia'], a:'Se paga en cuotas mensuales por débito automático, transferencia o en bocas de cobranza. El pago siempre se hace por el canal oficial, nunca por este chat.'},
+  {cat:'Beneficiarios', q:'¿A quién puedo incluir?', kw:['beneficiario','hijo','hija','esposa','esposo','pareja','agregar','incluir','familia'], a:'En el plan familiar podés incluir a tu pareja y a tus hijos, hasta 6 personas en total contándote a vos.'},
+  {cat:'Cancelación', q:'¿Cómo doy de baja el seguro?', kw:['cancel','dar de baja','rescind','anular'], a:'Podés pedir la baja en cualquier momento avisando con 30 días de anticipación, sin penalidad.'}
+];
+const OBJECIONES = [
+  {id:'caro', label:'Es caro', kw:['caro','costoso','mucha plata','no me alcanza','muy elevado']},
+  {id:'rechazo', label:'Me van a rechazar por mi salud', kw:['rechaz','mi salud','no me van a aceptar','no me aceptan']},
+  {id:'tengo', label:'Ya tengo un seguro', kw:['ya tengo','otro seguro','tengo seguro','tengo un seguro']},
+  {id:'pensar', label:'Lo voy a pensar', kw:['pensar','lo pienso','mas adelante','despues veo','otro momento']},
+  {id:'bot', label:'No confío en el bot', kw:['no confio','desconfio','persona real','no quiero hablar con un bot','robot']}
+];
+const EX_ASEGURADOS = {
+  '1234567': {nombre:'María Fernanda González', nacimiento:'14/03/1985', planAnterior:'Plan Integral', baja:'2024'},
+  '3456789': {nombre:'Jorge Ramírez', nacimiento:'02/11/1958', planAnterior:'Plan Esencial', baja:'2023'},
+  '9999999': 'TIMEOUT'
+};
+const ETAPAS = ['Contacto inicial','Interesado - Informándose','Interesado - Cotizando','Calificado - Listo para Cotizar','Listo para cerrar'];
+const ETAPAS_LATERALES = ['Nutrición - pausado','Cerrado (ganado o perdido)'];
+
+/* ===================== Utilidades ===================== */
+const $ = s => document.querySelector(s);
+const chat = $('#chat');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,;:]/g,' ').replace(/\s+/g,' ').trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmt(t){
+  return esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+function titleCase(s){ return s.trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()); }
+function parseFecha(s){
+  const m = s.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if(!m) return null;
+  const d=+m[1], mo=+m[2], y=+m[3];
+  const dt = new Date(y, mo-1, d);
+  if(dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return null;
+  if(dt > new Date() || y < 1900) return null;
+  const t = new Date(); let edad = t.getFullYear()-y;
+  if(t.getMonth()+1 < mo || (t.getMonth()+1===mo && t.getDate()<d)) edad--;
+  return {txt:`${String(d).padStart(2,'0')}/${String(mo).padStart(2,'0')}/${y}`, edad};
+}
+const now = () => new Date().toLocaleTimeString('es-PY',{hour:'2-digit',minute:'2-digit'});
+
+/* ===================== Estado ===================== */
+let C = {}; let S; let rrIndex = 0; let prevFields = {};
+function loadConfig(){
+  C = {...CONFIG};
+  document.querySelectorAll('#cfg input').forEach(i => { C[i.name] = i.value.trim(); });
+  C.SUPABASE_URL = (C.SUPABASE_URL || '').replace(/\/+$/,'');
+  ['EDAD_MIN','EDAD_MAX','EDAD_MIN_TITULAR','MAX_INTEGRANTES','TIMEOUT_BD'].forEach(k => C[k] = parseInt(C[k],10));
+  C.ASESORES = String(C.EQUIPO_ASESORES).split(',').map(s=>s.trim()).filter(Boolean);
+}
+function freshState(){
+  return {
+    step:null, busy:false, miss:0, personas:[], captacionCompleta:false, objCount:{}, noContactar:false, sugirioAsesor:false,
+    lead:{ id: 1000+Math.floor(Math.random()*9000), consentimiento:'', exAsegurado:'', nombre:'', ci:'', tipoPlan:'', resumen:'',
+      intencion:'', planInteres:'', consultas:[], objeciones:[], interes:1, menuSinAvance:0, etapa:'Contacto inicial', etapaLateral:'',
+      responsable:'', tags:[], tareas:[], notas:[], logs:[], botActivo:true }
+  };
+}
+const L = () => S.lead;
+function addTag(t){ if(!L().tags.includes(t)) L().tags.push(t); }
+function setStage(s){
+  const l = L();
+  if(ETAPAS_LATERALES.includes(s)){ l.etapaLateral = s; return; }
+  l.etapaLateral = '';
+  if(ETAPAS.indexOf(s) > ETAPAS.indexOf(l.etapa)) l.etapa = s;
+}
+function asignar(){
+  if(!L().responsable){ L().responsable = C.ASESORES[rrIndex % C.ASESORES.length]; rrIndex++; log(`Round robin → responsable: ${L().responsable}`); }
+  return L().responsable;
+}
+function tarea(t, urg=false){ L().tareas.push({t, urg, h:now()}); }
+function nota(t){ L().notas.push({t, h:now()}); }
+function log(t){ L().logs.push(`${now()}  ${t}`); }
+function subirInteres(n){ L().interes = Math.min(5, Math.max(L().interes, n)); }
+
+/* ===================== Chat UI ===================== */
+function scroll(){ chat.scrollTop = chat.scrollHeight; }
+function addMsg(text, who, opts={}){
+  const d = document.createElement('div'); d.className = 'msg '+who;
+  d.innerHTML = (opts.tpl ? '<span class="tpl">Plantilla aprobada por Meta (fuera de la ventana de 24 h)</span>' : '') + fmt(text);
+  chat.appendChild(d); scroll(); return d;
+}
+function sys(text){ const d=document.createElement('div'); d.className='sys'; d.textContent=text; chat.appendChild(d); scroll(); }
+async function say(text, opts={}){
+  const t = document.createElement('div'); t.className='typing'; t.textContent='escribiendo…'; chat.appendChild(t); scroll();
+  await sleep(Math.min(1100, 300 + text.length*6));
+  t.remove(); addMsg(text,'bot',opts); render();
+}
+async function sendFile(name){
+  const t = document.createElement('div'); t.className='typing'; t.textContent='enviando archivo…'; chat.appendChild(t); scroll();
+  await sleep(600); t.remove();
+  const d = document.createElement('div'); d.className='msg bot';
+  d.innerHTML = `<div class="file"><div class="ic">PDF</div><div><b>${esc(name)}</b><br><small>Folleto oficial · 2 páginas (ejemplo)</small></div></div>`;
+  chat.appendChild(d); scroll();
+}
+function disableButtons(){ chat.querySelectorAll('.btns button').forEach(b => b.disabled = true); }
+function showButtons(options){
+  disableButtons();
+  const w = document.createElement('div'); w.className='btns';
+  if(options.length > 3){ const h=document.createElement('div'); h.className='listhdr'; h.textContent='Opciones (lista)'; w.appendChild(h); }
+  options.forEach(o => { const b=document.createElement('button'); b.textContent=o; b.onclick=()=>userInput(o); w.appendChild(b); });
+  chat.appendChild(w); scroll();
+}
+async function ask(text, options, handler, extra={}){
+  if(text) await say(text);
+  showButtons(options);
+  S.step = {kind:'choice', options, handler, ...extra, reprompt: () => ask(text, options, handler, extra)};
+  $('#inp').placeholder = 'Elegí una opción o escribí';
+}
+async function askText(text, handler, extra={}){
+  await say(text); disableButtons();
+  S.step = {kind:'text', handler, ...extra, reprompt: () => askText(text, handler, extra)};
+  $('#inp').placeholder = extra.placeholder || 'Escribí un mensaje';
+}
+function setInputEnabled(on){ $('#inp').disabled = !on; $('#send').disabled = !on; if(on) $('#inp').focus(); }
+
+/* ===================== Motor de conversación ===================== */
+function matchOption(step, text){
+  const n = norm(text); if(!n) return null;
+  const opts = step.options;
+  if(/^\d+$/.test(n) && +n>=1 && +n<=opts.length) return opts[+n-1];
+  for(const o of opts) if(norm(o) === n) return o;
+  if(n==='si' || n==='dale' || n==='ok'){ const o = opts.find(o => norm(o).startsWith('si')); if(o) return o; }
+  if(n.length >= 3){ for(const o of opts){ const no = norm(o); if(no.startsWith(n) || n.includes(no)) return o; } }
+  return null;
+}
+async function userInput(raw){
+  const text = String(raw).trim();
+  if(!text || S.busy) return;
+  addMsg(text,'me'); $('#inp').value=''; disableButtons();
+  if(!L().botActivo){ sys(S.noContactar ? 'El lead pidió no ser contactado. El bot no responde.' : 'El bot está detenido. Un asesor continúa esta conversación desde Kommo.'); return; }
+  S.busy = true; setInputEnabled(false);
+  try { await route(text); } catch(e){ console.error(e); sys('Error en la demo: '+e.message); }
+  finally { S.busy = false; setInputEnabled(L().botActivo); render(); }
+}
+async function route(text){
+  const n = norm(text); const step = S.step;
+  // Fallbacks globales
+  if(/no quiero (seguir|continuar)|no quiero (mas|recibir) mensajes|no me escriban/.test(n)) return optOut(n);
+  if(/\b(asesor|asesora|humano|agente)\b|una persona|hablar con alguien/.test(n) && !(step && step.kind==='choice' && /^no\b/.test(n))) return handoff('El prospecto pidió hablar con un asesor.');
+  if(/\b(sos|eres|es) (un |una )?(bot|robot|maquina|ia)\b|hablo con (un |una )?(bot|robot|maquina|persona)/.test(n)){
+    await say('Sí, soy un asistente virtual 🤖. Te oriento con información aprobada y, si preferís, en cualquier momento te paso con una persona: solo escribí "asesor".');
+    return step ? step.reprompt() : menu();
+  }
+  if(!step){ await say('¡Hola de nuevo! 😊'); return S.captacionCompleta ? menu() : block0(); }
+  if(!step.freeform && /precio|cuanto (sale|cuesta|vale|pago)|costo|cobertura|que cubre|reclamo/.test(n)){
+    L().consultas.push(`Fuera de flujo: "${text}"`);
+    await say('Eso lo confirma tu asesor. Sigamos con lo que estábamos.');
+    return step.reprompt();
+  }
+  if(step.kind === 'choice'){
+    const opt = matchOption(step, text);
+    if(opt == null){
+      if(step.onFree) { S.miss = 0; return step.onFree(text); }
+      return noEntendi();
+    }
+    S.miss = 0; return step.handler(opt);
+  }
+  return step.handler(text);
+}
+async function noEntendi(msg){
+  S.miss++;
+  if(S.miss >= 2){ await say('Disculpá, no logro entenderte bien.'); return handoff('Respuesta no entendida dos veces.'); }
+  await say(msg || 'No te entendí 🙈. Elegí una de las opciones o escribí su número.');
+  return S.step.reprompt();
+}
+
+/* ---------- Bloque 0: bienvenida y consentimiento ---------- */
+async function block0(){
+  L().etapa = 'Contacto inicial';
+  await ask(`¡Hola! 👋 Bienvenido a ${C.ASEGURADORA}. Te voy a hacer algunas preguntas para orientarte sobre tu ${C.PRODUCTO}. Tus datos se usan solo para esta consulta, según nuestra política de privacidad: ${C.URL_PRIVACIDAD}`,
+    ['Continuar','Hablar con un asesor'], async () => { L().consentimiento = 'Sí'; await block1(); });
+}
+/* ---------- Bloque 1: filtro ---------- */
+async function block1(){
+  await ask(`¿Sos asegurado actual de ${C.ASEGURADORA}?`, ['Sí, sigo asegurado','Fui asegurado','Nunca'], async opt => {
+    if(opt.startsWith('Sí')){
+      L().exAsegurado = 'Actual'; addTag('Asegurado actual');
+      await say('Te derivo con tu área de atención al asegurado. ¡Gracias por escribirnos!');
+      L().responsable = 'Atención al asegurado'; nota('Asegurado actual: derivado a cartera. Fin del flujo de captación.');
+      return stopBot();
+    }
+    L().exAsegurado = opt === 'Fui asegurado' ? 'Sí' : 'No';
+    setStage('Interesado - Informándose');
+    await block2();
+  });
+}
+/* ---------- Bloque 2: identificación ---------- */
+async function block2(){
+  S.personas = [{rol:'Titular'}];
+  // Ex asegurado: primero la CI; el nombre sale del registro y solo se pide si no se encuentra.
+  if(L().exAsegurado === 'Sí') return askCI(0);
+  await pedirNombre('¡Genial! ¿Cuál es tu nombre y apellido?');
+}
+async function pedirNombre(pregunta){
+  await askText(pregunta, async t => {
+    if(/\d/.test(t) || t.trim().length < 3) return noEntendi('Escribí tu nombre y apellido, por ejemplo: Ana López.');
+    S.miss = 0; L().nombre = titleCase(t);
+    S.personas[0].nombre = L().nombre;
+    await block3();
+  }, {placeholder:'Nombre y apellido'});
+}
+async function askCI(intentos){
+  await askText(intentos === 0 ? '¡Qué bueno que vuelvas! Para buscar tu registro, ingresá tu número de cédula (CI), solo números.' : 'Ingresá tu número de documento, solo números.', async t => {
+    const v = t.trim();
+    if(!/^\d{5,8}$/.test(v)){
+      if(intentos < 2){ await say('Ese número no parece válido. Escribilo solo con números, sin puntos ni guiones (entre 5 y 8 dígitos).'); return askCI(intentos+1); }
+      await say('No pude validar el documento, así que avancemos como solicitud nueva.');
+      return pedirNombre('¿Cuál es tu nombre y apellido?');
+    }
+    L().ci = v; await consultaBD(v);
+  }, {placeholder:'Solo números'});
+}
+async function buscarSupabase(ci){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), C.TIMEOUT_BD * 1000);
+  const t0 = performance.now();
+  try {
+    const r = await fetch(`${C.SUPABASE_URL}/rest/v1/rpc/consultar_ex_asegurado`, {
+      method:'POST', signal: ctrl.signal,
+      headers:{'apikey':C.SUPABASE_ANON_KEY,'Authorization':'Bearer '+C.SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({p_ci: ci})
+    });
+    const ms = Math.round(performance.now() - t0);
+    if(!r.ok){ log(`✖ Supabase respondió ${r.status} (${ms} ms): ${(await r.text()).slice(0,120)}`); return 'TIMEOUT'; }
+    const d = await r.json();
+    if(!d){ log(`← Supabase ${r.status}: no encontrado (${ms} ms)`); return null; }
+    log(`← Supabase ${r.status}: encontrado (${ms} ms)`);
+    return {nombre:d.nombre, nacimiento:d.fecha_nacimiento, planAnterior:d.plan_anterior || '—', baja:d.anio_baja || '—'};
+  } catch(e){
+    log(e.name === 'AbortError' ? `✖ Supabase sin respuesta tras ${C.TIMEOUT_BD} s` : `✖ Error de conexión con Supabase: ${e.message}`);
+    return 'TIMEOUT';
+  } finally { clearTimeout(timer); }
+}
+async function consultaBD(ci){
+  const usaSupabase = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY);
+  log(usaSupabase ? `POST ${C.SUPABASE_URL}/rest/v1/rpc/consultar_ex_asegurado  {p_ci:"${ci}"}  (timeout ${C.TIMEOUT_BD} s)`
+                  : `POST ${C.ENDPOINT_BD}  {ci:"${ci}"}  (base de ejemplo, timeout ${C.TIMEOUT_BD} s)`); render();
+  const t = document.createElement('div'); t.className='typing'; t.textContent='consultando registro…'; chat.appendChild(t); scroll();
+  let reg;
+  if(usaSupabase){ [reg] = await Promise.all([buscarSupabase(ci), sleep(700)]); }
+  else { reg = EX_ASEGURADOS[ci]; await sleep(reg === 'TIMEOUT' ? 2600 : 1300); }
+  t.remove();
+  if(reg === 'TIMEOUT'){
+    if(!usaSupabase) log(`✖ Sin respuesta tras ${C.TIMEOUT_BD} s (simulado) → continúa como solicitud nueva`);
+    await say('No encontramos un registro previo, así que avancemos como solicitud nueva.');
+    return pedirNombre('¿Cuál es tu nombre y apellido?');
+  }
+  if(!reg){
+    if(!usaSupabase) log('← 404 no encontrado');
+    await say('No encontramos un registro previo, así que avancemos como solicitud nueva.');
+    return pedirNombre('¿Cuál es tu nombre y apellido?');
+  }
+  if(!usaSupabase) log(`← 200 encontrado: ${reg.nombre} · ${reg.planAnterior} · baja ${reg.baja}`);
+  await ask(`Encontramos tu registro. ¿Sos ${reg.nombre}?`, ['Sí, soy yo','No'], async opt => {
+    if(opt === 'No'){ await say('Entendido. Avancemos como solicitud nueva.'); return pedirNombre('¿Cuál es tu nombre y apellido?'); }
+    L().nombre = reg.nombre;
+    S.personas[0].nombre = reg.nombre;
+    S.personas[0].nacConocida = reg.nacimiento;
+    addTag('Ex asegurado verificado');
+    nota(`Ex asegurado encontrado en BD. Plan anterior: ${reg.planAnterior}. Baja: ${reg.baja}.`);
+    await say(`¡Qué bueno tenerte de vuelta, ${reg.nombre.split(' ')[0]}! Ya tengo tus datos básicos, así que no te los vuelvo a pedir.`);
+    await block3();
+  });
+}
+/* ---------- Bloque 3 y 4: perfil y preexistencias ---------- */
+async function block3(){
+  setStage('Interesado - Cotizando'); L().intencion = 'Cotizar';
+  await ask('¿Qué tipo de plan te interesa?', ['Individual','Familiar'], async opt => {
+    L().tipoPlan = opt;
+    const t = S.personas[0];
+    S.personas = [{nombre:t.nombre, rol:'Titular', nacConocida:t.nacConocida}];
+    if(opt === 'Individual') return personaLoop(0, 1);
+    await askText(`¿Cuántas personas incluirías, contando vos? (entre 2 y ${C.MAX_INTEGRANTES})`, async x => {
+      const num = parseInt(x.replace(/\D/g,''),10);
+      if(!(num >= 2 && num <= C.MAX_INTEGRANTES)) return noEntendi(`Escribí un número entre 2 y ${C.MAX_INTEGRANTES}.`);
+      S.miss = 0;
+      for(let i=1;i<num;i++) S.personas.push({rol:'Integrante '+(i+1)});
+      await personaLoop(0, num);
+    }, {placeholder:'Cantidad de personas'});
+  });
+}
+async function personaLoop(i, total){
+  if(i >= total){ syncPerfil(); return resumen(); }
+  const p = S.personas[i];
+  const next = () => personaLoop(i+1, total);
+  if(!p.nombre){
+    return askText(`Persona ${i+1} de ${total}: ¿cuál es su nombre?`, async t => {
+      if(/\d/.test(t) || t.trim().length < 2) return noEntendi('Escribí solo el nombre, por ejemplo: Sofía.');
+      S.miss = 0; p.nombre = titleCase(t); await pedirFecha(p, i, () => preex(i, next));
+    }, {placeholder:'Nombre'});
+  }
+  await pedirFecha(p, i, () => preex(i, next));
+}
+async function pedirFecha(p, i, next){
+  if(p.nacConocida){
+    const f = parseFecha(p.nacConocida); p.nac = f.txt; p.edad = f.edad;
+    return validarEdad(p, i, next);
+  }
+  const quien = i === 0 ? 'tu fecha de nacimiento' : `la fecha de nacimiento de ${p.nombre}`;
+  await askText(`¿Cuál es ${quien}? (DD/MM/AAAA)`, async t => {
+    const f = parseFecha(t);
+    if(!f) return noEntendi('Escribila con el formato DD/MM/AAAA, por ejemplo 05/08/1990.');
+    S.miss = 0; p.nac = f.txt; p.edad = f.edad; syncPerfil();
+    await validarEdad(p, i, next);
+  }, {placeholder:'DD/MM/AAAA'});
+}
+async function validarEdad(p, i, next){
+  const min = i === 0 ? Math.max(C.EDAD_MIN, C.EDAD_MIN_TITULAR) : C.EDAD_MIN;
+  syncPerfil();
+  if(p.edad < min || p.edad > C.EDAD_MAX){
+    await say(`Según nuestras condiciones, este plan aplica entre ${min} y ${C.EDAD_MAX} años${i===0?' para el titular':''}. Tu asesor puede orientarte sobre otras opciones.`);
+    addTag('Edad fuera de rango');
+    return handoff(`Edad fuera de rango: ${p.nombre}, ${p.edad} años.`);
+  }
+  await next();
+}
+async function preex(i, next){
+  const p = S.personas[i];
+  const q = i === 0 ? '¿Tenés alguna condición preexistente?' : `¿${p.nombre} tiene alguna condición preexistente?`;
+  await ask(q, ['No','Sí'], async opt => {
+    if(opt === 'No'){ p.pre = 'No'; p.detalle = ''; syncPerfil(); return next(); }
+    p.pre = 'Sí';
+    await askText('Contanos brevemente la condición.', async t => {
+      p.detalle = t.trim(); syncPerfil();
+      await say('Gracias. Esta información es orientativa. La aceptación la evalúa el asesor.');
+      await next();
+    }, {freeform:true, placeholder:'Por ejemplo: hipertensión controlada'});
+  });
+}
+function syncPerfil(){
+  const l = L(), t = S.personas[0] || {};
+  l.nacTitular = t.nac || '';
+  l.tienePre = t.pre || '';
+  l.detallePre = S.personas.filter(p => p.pre === 'Sí').map(p => `${p.nombre}: ${p.detalle}`).join('\n');
+  render();
+}
+function lineaPersona(p){ return `• ${p.nombre}${p.rol==='Titular'?' (titular)':''}: ${p.nac} (${p.edad} años). Preexistencia: ${p.pre==='Sí' ? 'Sí, '+p.detalle : 'No'}`; }
+function textoResumen(){
+  const l = L();
+  return `Nombre: ${l.nombre}` + (l.ci ? `\nCI: ${l.ci}` : '') +
+    `\nPlan: ${l.tipoPlan}${l.tipoPlan==='Familiar' ? ` (${S.personas.length} personas)` : ''}\n` + S.personas.map(lineaPersona).join('\n');
+}
+/* ---------- Bloque 5: resumen y confirmación ---------- */
+async function resumen(){
+  await ask(`📋 *Resumen de tu solicitud*\n${textoResumen()}\n\n¿Está todo bien?`, ['Confirmar','Corregir'], async opt => {
+    if(opt === 'Confirmar') return block6();
+    await ask('¿Qué querés corregir?', ['Nombre','Plan e integrantes','Preexistencias'], async c => {
+      if(c === 'Nombre'){
+        return askText('Escribí tu nombre y apellido correctos.', async t => {
+          if(/\d/.test(t) || t.trim().length < 3) return noEntendi('Escribí tu nombre y apellido, por ejemplo: Ana López.');
+          L().nombre = titleCase(t); S.personas[0].nombre = L().nombre; await resumen();
+        });
+      }
+      if(c === 'Plan e integrantes') return block3();
+      const loop = async k => k >= S.personas.length ? (syncPerfil(), resumen()) : preex(k, () => loop(k+1));
+      await loop(0);
+    });
+  });
+}
+/* ---------- Bloque 6: cierre y asignación ---------- */
+async function block6(){
+  S.captacionCompleta = true;
+  const l = L();
+  setStage('Calificado - Listo para Cotizar');
+  const resp = asignar();
+  l.resumen = textoResumen();
+  tarea(`Cotizar ${C.PRODUCTO} (${l.tipoPlan}) - Revisar preexistencias`);
+  nota('Resumen de captación\n' + l.resumen);
+  subirInteres(3);
+  await say(`¡Listo! Ya tengo tus datos. Un asesor revisará tu perfil y te enviará los planes disponibles ${C.SLA_RESPUESTA}.`);
+  sys(`Lead calificado y asignado a ${resp}. El bot sigue activo con el menú de continuidad.`);
+  await menu();
+}
+/* ---------- Menú de continuidad ---------- */
+async function menu(){
+  const l = L(); l.menuSinAvance++;
+  if(l.menuSinAvance >= 5 && !S.sugirioAsesor){
+    S.sugirioAsesor = true;
+    await say('Veo que estuviste revisando varias opciones. Si querés, un asesor te ayuda a decidir: elegí "Hablar con un asesor".');
+  }
+  await ask('¿Qué te gustaría hacer ahora?', ['Ver planes','Tengo una duda','Tengo una inquietud','Quiero contratar','Hablar con un asesor','Terminar por ahora'], async opt => {
+    if(opt === 'Ver planes') return verPlanes();
+    if(opt === 'Tengo una duda') return dudas();
+    if(opt === 'Tengo una inquietud') return inquietudes();
+    if(opt === 'Quiero contratar') return contratar();
+    await say('¡Gracias por escribirnos! Cuando quieras, escribime y seguimos. 👋');
+    S.step = null;
+  });
+}
+function planesPerfil(){
+  const tipo = L().tipoPlan; const edades = S.personas.map(p => p.edad).filter(e => e != null);
+  return PLANES.filter(p => (!tipo || p.tipos.includes(tipo)) && edades.every(e => e >= p.edadMin && e <= p.edadMax));
+}
+/* A. Ver planes */
+async function verPlanes(){
+  setStage('Interesado - Informándose'); if(!L().intencion) L().intencion = 'Informarse';
+  const lista = planesPerfil();
+  if(!lista.length){ await say('Para tu perfil no tengo un plan publicado. Eso lo ve mejor un asesor.'); return handoff('Sin plan publicado para el perfil.'); }
+  await ask(`Estos son los planes disponibles para tu perfil (${L().tipoPlan || 'todos'}):`, lista.map(p => p.nombre), async nombre => {
+    const plan = PLANES.find(p => p.nombre === nombre);
+    L().planInteres = plan.nombre; subirInteres(L().interes + 1);
+    await sendFile(plan.folleto);
+    await say(`*${plan.nombre}*\n✅ Cubre: ${plan.cubre}\n❌ No cubre: ${plan.noCubre}\n📄 Condiciones completas: ${C.URL_CONDICIONES}`);
+    await ask('¿Querés que te prepare una cotización de este plan?', ['Sí','No, gracias'], async r => {
+      if(r === 'Sí'){
+        L().intencion = 'Cotizar'; L().menuSinAvance = 0; subirInteres(4);
+        tarea(`Cotizar ${plan.nombre} (${L().tipoPlan}) para ${L().nombre}`);
+        await say(`¡Hecho! Le pedí a ${asignar()} que te prepare la cotización del ${plan.nombre}. Te la envía ${C.SLA_RESPUESTA}.`);
+      }
+      await menu();
+    });
+  });
+}
+/* B. Consultas frecuentes */
+async function dudas(){
+  await ask('¿Sobre qué es tu duda? Elegí un tema o escribila con tus palabras.', FAQ.map(f => f.cat), async cat => {
+    await responderFAQ(FAQ.find(f => f.cat === cat), cat);
+  }, {freeform:true, onFree: async text => {
+    const n = norm(text);
+    const obj = OBJECIONES.find(o => o.kw.some(k => n.includes(k)));
+    if(obj) return objecion(obj);
+    const f = FAQ.find(f => f.kw.some(k => n.includes(k)));
+    if(f) return responderFAQ(f, text);
+    L().consultas.push(`Sin respuesta aprobada: "${text}"`);
+    await say('Esa consulta la responde mejor un asesor.');
+    await ask('¿Querés que te derive?', ['Sí, hablar con un asesor','Volver al menú'], async r => r.startsWith('Sí') ? handoff(`Consulta sin respuesta aprobada: "${text}"`) : menu());
+  }});
+}
+async function responderFAQ(f, pregunta){
+  L().consultas.push(`${f.cat}: ${pregunta === f.cat ? f.q : '"'+pregunta+'"'}`);
+  await say(`*${f.q}*\n${f.a}\n\nMás detalle en las condiciones: ${C.URL_CONDICIONES}`);
+  await menu();
+}
+/* C. Objeciones */
+async function inquietudes(){
+  await ask('Contame qué te preocupa:', OBJECIONES.map(o => o.label), async label => objecion(OBJECIONES.find(o => o.label === label)),
+    {freeform:true, onFree: async text => {
+      const n = norm(text); const obj = OBJECIONES.find(o => o.kw.some(k => n.includes(k)));
+      if(obj) return objecion(obj);
+      L().objeciones.push(`Sin categoría: "${text}" → derivar`);
+      await say('Gracias por contármelo. Eso lo conversa mejor un asesor.');
+      await ask('¿Querés que te derive?', ['Sí, hablar con un asesor','Volver al menú'], async r => r.startsWith('Sí') ? handoff(`Inquietud: "${text}"`) : menu());
+    }});
+}
+async function objecion(o){
+  S.objCount[o.id] = (S.objCount[o.id] || 0) + 1;
+  if(S.objCount[o.id] >= 2){
+    L().objeciones.push(`${o.label} (repetida) → derivada a asesor`);
+    await say('Veo que esto te sigue preocupando, y está bien. Mejor que lo converses con un asesor.');
+    return handoff(`Objeción repetida: ${o.label}`);
+  }
+  const plan = PLANES.find(p => p.nombre === L().planInteres) || planesPerfil()[0] || PLANES[0];
+  if(o.id === 'caro'){
+    L().objeciones.push('Es caro → se mostró qué incluye y se ofreció comparar');
+    await say('Entiendo, es una decisión importante para el presupuesto.');
+    await say('El Plan Integral incluye internación y cirugías, que son los gastos que más pesan cuando ocurren. También está el Plan Esencial, más económico, enfocado en consultas y urgencias.');
+    return ask('¿Querés que comparemos los planes?', ['Sí, comparar','No, gracias'], async r => r.startsWith('Sí') ? verPlanes() : menu());
+  }
+  if(o.id === 'rechazo'){
+    L().objeciones.push('Rechazo por salud → se explicó evaluación y se ofreció asesor');
+    await say('Es una preocupación muy común. La evaluación de preexistencias la hace el equipo médico de la aseguradora, y declarar una condición no significa un rechazo automático.');
+    return ask('¿Querés que un asesor revise tu caso?', ['Sí','No, gracias'], async r => r === 'Sí' ? handoff('Pidió revisión de preexistencias con asesor.') : menu());
+  }
+  if(o.id === 'tengo'){
+    await say('¡Qué bueno que ya tengas cobertura!');
+    return askText('Si querés, contame brevemente qué te cubre tu seguro actual y lo comparamos, sin compromiso.', async t => {
+      L().objeciones.push(`Ya tiene seguro → cubre: "${t}". Se ofreció comparar`);
+      await say('Gracias. Le paso esto a tu asesor para que lo compare con nuestros planes, sin compromiso.');
+      await menu();
+    }, {freeform:true});
+  }
+  if(o.id === 'pensar'){
+    L().objeciones.push('Lo voy a pensar → se envió folleto y resumen');
+    await say('Claro, tomate tu tiempo. Te dejo el folleto para que lo tengas a mano.');
+    await sendFile(plan.folleto);
+    await say(`*${plan.nombre}*: ${plan.cubre}`);
+    return ask('¿Te puedo escribir en unos días para ver si te quedó alguna duda?', ['Sí, dale','Prefiero que no'], async r => {
+      addTag(r.startsWith('Sí') ? 'Acepta seguimiento' : 'Sin seguimiento');
+      if(!r.startsWith('Sí')) S.sinSeguimiento = true;
+      await say(r.startsWith('Sí') ? '¡Perfecto! Te escribo en unos días.' : 'Entendido, no te escribo. Cuando quieras, acá estoy.');
+      await menu();
+    });
+  }
+  L().objeciones.push('No confía en el bot → se aclaró que es asistente y se ofreció persona');
+  await say('Es entendible. Soy un asistente virtual y estoy para orientarte, pero las decisiones siempre las toma una persona.');
+  return ask('¿Querés hablar con una persona?', ['Sí','No, sigo con el asistente'], async r => r === 'Sí' ? handoff('Prefiere hablar con una persona.') : menu());
+}
+/* D. Quiero contratar */
+async function contratar(){
+  if(!L().planInteres){
+    const lista = planesPerfil();
+    if(!lista.length) return handoff('Sin plan publicado para el perfil.');
+    return ask('¿Qué plan querés contratar?', lista.map(p => p.nombre), async n => { L().planInteres = n; await contratar(); });
+  }
+  await ask(`Perfecto. Revisemos:\n*${L().planInteres}* · ${L().tipoPlan}\n${textoResumen()}\n\n¿Confirmás que querés avanzar con este plan?`, ['Confirmar','Todavía no'], async r => {
+    if(r !== 'Confirmar') return menu();
+    const l = L(); l.intencion = 'Contratar'; subirInteres(5); l.menuSinAvance = 0;
+    setStage('Listo para cerrar'); const resp = asignar();
+    tarea(`URGENTE: cerrar contratación de ${l.planInteres} (${l.tipoPlan}) para ${l.nombre}`, true);
+    nota(`Quiere contratar ${l.planInteres}.\n${textoResumen()}`);
+    if(C.URL_FORMULARIO) await say(`Para completar la solicitud, usá el formulario oficial: ${C.URL_FORMULARIO}`);
+    else await say(`${resp} se va a comunicar con vos para completar la solicitud y la firma por el canal oficial.`);
+    await say(`¡Listo! Ya registré tu pedido. Un asesor te contacta ${C.SLA_RESPUESTA} para completar la contratación. ¡Gracias por elegirnos!`);
+    stopBot();
+  });
+}
+/* E. Hablar con un asesor / derivación */
+async function handoff(motivo){
+  const l = L();
+  if(!l.consentimiento) l.consentimiento = 'No';
+  const resp = asignar(); addTag('Derivado a asesor');
+  tarea(`Contactar a ${l.nombre || 'prospecto'}: ${motivo}`, true);
+  const partes = [`Motivo: ${motivo}`];
+  if(l.nombre) partes.push(`Nombre: ${l.nombre}`);
+  if(l.exAsegurado) partes.push(`Ex asegurado: ${l.exAsegurado}`);
+  if(l.tipoPlan) partes.push(`Plan: ${l.tipoPlan}`);
+  if(S.personas.some(p => p.nac)) partes.push(S.personas.filter(p => p.nac).map(lineaPersona).join('\n'));
+  if(l.planInteres) partes.push(`Plan de interés: ${l.planInteres}`);
+  if(l.consultas.length) partes.push(`Consultas: ${l.consultas.join(' | ')}`);
+  if(l.objeciones.length) partes.push(`Objeciones: ${l.objeciones.join(' | ')}`);
+  nota('Resumen de conversación (derivación)\n' + partes.join('\n'));
+  await say(l.consentimiento === 'No'
+    ? `Te conecto con un asesor de ${C.ASEGURADORA}. Te va a escribir ${C.SLA_RESPUESTA}.`
+    : `Perfecto, te conecto con ${resp}, que es parte de nuestro equipo de asesores. Ya le dejé el resumen de lo que conversamos, así no tenés que repetir nada. Te escribe ${C.SLA_RESPUESTA}. 🙌`);
+  stopBot();
+}
+async function optOut(n){
+  const l = L();
+  if(/mensajes|escriban/.test(n)){ addTag('No contactar'); S.noContactar = true; await say('Entendido, no te vamos a enviar más mensajes. ¡Que tengas un buen día!'); nota('Pidió no recibir más mensajes. No volver a contactar.'); }
+  else { addTag('No quiere seguir'); S.noContactar = true; await say('Entendido, cierro la conversación. Si más adelante querés retomarla, escribinos.'); nota('El prospecto no quiso seguir.'); }
+  l.intencion = 'Pausado'; setStage('Cerrado (ganado o perdido)');
+  stopBot();
+}
+function stopBot(){
+  L().botActivo = false; S.step = null; disableButtons();
+  sys('🤖 Bot detenido. Desde acá sigue una persona en Kommo.');
+  render();
+}
+/* ---------- Seguimiento cuando el prospecto no responde ---------- */
+async function seguimiento(dia){
+  if(S.busy) return;
+  if(S.noContactar){ sys('No corresponde: el lead pidió no ser contactado.'); return; }
+  if(!L().botActivo){ sys('No corresponde: el bot está detenido y el lead lo tiene un asesor.'); return; }
+  if(S.sinSeguimiento){ sys('No corresponde: el prospecto pidió que no le escriban.'); return; }
+  S.busy = true; setInputEnabled(false);
+  const nombre = (L().nombre || '').split(' ')[0];
+  sys(`⏱ Pasa${dia===1?'':'n'} ${dia} día${dia===1?'':'s'} sin respuesta del prospecto`);
+  if(dia === 1){
+    await say(`Hola${nombre?' '+nombre:''} 👋 ¿Pudiste revisar el folleto? Si te quedó alguna duda, respondé este mensaje y seguimos.`, {tpl:true});
+    nota('Seguimiento día 1 enviado (plantilla).');
+  } else if(dia === 3){
+    const f = FAQ[1];
+    await say(`Te dejo una respuesta que suele ayudar:\n*${f.q}*\n${f.a}\n\nCuando quieras, seguimos por acá.`, {tpl:true});
+    nota('Seguimiento día 3 enviado (recurso: carencias).');
+  } else {
+    await say('Este es mi último mensaje por ahora. Si en algún momento querés retomar, escribime y te ayudo. ¡Gracias!', {tpl:true});
+    L().intencion = 'Pausado'; setStage('Nutrición - pausado');
+    nota('Seguimiento día 7: lead pasado a Nutrición - pausado.');
+  }
+  S.busy = false; setInputEnabled(true); render();
+}
+
+/* ===================== Panel Kommo ===================== */
+function render(){
+  const l = L();
+  $('#leadId').textContent = `Lead #${l.id} · WhatsApp`;
+  $('#leadName').textContent = l.nombre || 'Prospecto nuevo';
+  $('#resp').textContent = l.responsable || 'Sin asignar (bot)';
+  const bs = $('#botState'); bs.textContent = l.botActivo ? 'activo' : 'detenido'; bs.className = 'pill ' + (l.botActivo ? 'on' : 'off');
+  $('#stars').textContent = '★'.repeat(l.interes) + '☆'.repeat(5 - l.interes);
+  const ci = ETAPAS.indexOf(l.etapa);
+  $('#pipeline').innerHTML = ETAPAS.map((e,i) => `<div class="stage ${!l.etapaLateral && i===ci ? 'cur' : (i<=ci ? 'done' : '')}">${esc(e)}</div>`).join('')
+    + ETAPAS_LATERALES.map(e => `<div class="stage side ${l.etapaLateral===e?'cur':''}">${esc(e)}</div>`).join('');
+  $('#tags').innerHTML = l.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const integrantes = l.tipoPlan === 'Familiar' ? S.personas.filter(p => p.nombre).map(p => `${p.nombre} · ${p.nac||'—'} · Preexistencia: ${p.pre||'—'}`).join('\n') : '';
+  const rows = [
+    ['Consentimiento datos', l.consentimiento], [`Ex asegurado ${C.ASEGURADORA}`, l.exAsegurado], ['Nombre completo', l.nombre], ['Nro. documento (CI)', l.ci],
+    ['Tipo de plan', l.tipoPlan], ['Integrantes', integrantes], ['Fecha de nacimiento titular', l.nacTitular], ['Tiene preexistencia', l.tienePre],
+    ['Detalle preexistencia', l.detallePre], ['Resumen de captación', l.resumen], ['Intención', l.intencion], ['Plan de interés', l.planInteres],
+    ['Consultas realizadas', l.consultas.join('\n')], ['Objeciones registradas', l.objeciones.join('\n')], ['Interés (1 a 5)', String(l.interes)], ['Veces en menú sin avance', String(l.menuSinAvance)]
+  ];
+  $('#fields').innerHTML = rows.map(([k,v]) => {
+    const ch = prevFields[k] !== undefined && prevFields[k] !== (v||'') ? 'flash' : '';
+    return `<tr class="${ch}"><td>${esc(k)}</td><td>${v ? esc(v) : '<span class="empty">—</span>'}</td></tr>`;
+  }).join('');
+  prevFields = Object.fromEntries(rows.map(([k,v]) => [k, v||'']));
+  $('#tasks').innerHTML = l.tareas.length ? l.tareas.map(t => `<li class="${t.urg?'urg':''}">${t.urg?'🔴 ':'☐ '}${esc(t.t)} <span class="muted">· ${t.h}</span></li>`).join('') : '<li class="empty" style="border:none">Sin tareas</li>';
+  $('#notes').innerHTML = l.notas.length ? l.notas.slice().reverse().map(n => `<div class="note"><span class="muted">${n.h}</span>${esc(n.t)}</div>`).join('') : '<div class="empty" style="font-size:13px">Sin notas</div>';
+  $('#logs').innerHTML = l.logs.length ? l.logs.map(x => `<div class="log">${esc(x)}</div>`).join('') : '<div class="empty" style="font-size:13px">Sin llamadas</div>';
+}
+
+/* ===================== Inicio ===================== */
+function buildCfg(){
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('demoBotCfg2') || '{}'); } catch(e){}
+  $('#cfg').innerHTML = Object.keys(CFG_LABELS).map(k => `<label>${esc(CFG_LABELS[k])}<input name="${k}" value="${esc(saved[k] ?? CONFIG[k])}"></label>`).join('')
+    + '<div style="grid-column:1/-1;font-size:12px;color:var(--muted)">Los cambios quedan guardados en este navegador. Tocá ↺ Reiniciar para aplicarlos.</div>';
+  $('#cfg').addEventListener('input', () => {
+    const o = {}; document.querySelectorAll('#cfg input').forEach(i => o[i.name] = i.value);
+    try { localStorage.setItem('demoBotCfg2', JSON.stringify(o)); } catch(e){}
+  });
+}
+async function start(){
+  loadConfig();
+  S = freshState(); prevFields = {}; chat.innerHTML = '';
+  $('#chatTitle').textContent = `${C.ASEGURADORA} · Asistente`;
+  $('#avatar').textContent = (C.ASEGURADORA[0] || 'A').toUpperCase();
+  render();
+  S.busy = true; setInputEnabled(false);
+  sys('Un prospecto escribe al WhatsApp comercial');
+  addMsg('Hola, quería información sobre seguros médicos','me');
+  log('Lead creado desde WhatsApp → salesbot iniciado');
+  log(C.SUPABASE_URL && C.SUPABASE_ANON_KEY ? `Base de ex asegurados: Supabase (${C.SUPABASE_URL})` : 'Base de ex asegurados: ejemplo local');
+  await block0();
+  S.busy = false; setInputEnabled(true); render();
+}
+$('#composer').addEventListener('submit', e => { e.preventDefault(); userInput($('#inp').value); });
+$('#btnReset').addEventListener('click', () => { if(!S || !S.busy) start(); });
+document.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => seguimiento(+b.dataset.day)));
+buildCfg();
+start();
+</script>
+</body>
+</html>
