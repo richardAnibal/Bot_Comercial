@@ -23,3 +23,11 @@ Los tres planes (Cuidado Esencial, Preferencial e Integral) se cargaron a partir
 - La clave *publishable / anon* de Supabase es pública por diseño (va en el navegador). Aun así, **no está guardada en este repositorio**: la URL y la clave se cargan desde la configuración de la demo.
 - La clave pública no lee la tabla directamente; solo puede llamar a `consultar_ex_asegurado`, que devuelve un registro por CI exacta.
 - **Nunca** subir aquí la clave `service_role` / secret, ni exportaciones de la tabla de ex asegurados.
+
+## Publicar en Vercel
+
+1. En [vercel.com](https://vercel.com) → **Add New… → Project** → importar el repositorio `Bot_Comercial`.
+2. Framework: **Other**. Sin comando de build. **Deploy**.
+3. La raíz del sitio abre la demo (`vercel.json` redirige `/` a `demo/demo-bot-comercial.html`). Cada cambio en `main` se publica solo.
+
+La versión publicada usa la base de ex asegurados de ejemplo. No cargar la URL ni la clave de Supabase en el código: con el link público, cualquiera podría consultar nombres por CI.
