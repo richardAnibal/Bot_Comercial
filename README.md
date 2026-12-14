@@ -16,7 +16,7 @@ Demo del chatbot de ventas de Oami para ex asegurados y prospectos.
 2. Sin configurar nada, la demo usa una base de ejemplo local (datos ficticios).
 3. Para consultar Supabase: en **⚙ Configuración** cargar el *Project URL* y la clave **publishable (anon)** del proyecto. Se guardan solo en ese navegador (localStorage).
 
-Los planes, precios y preguntas frecuentes de la demo son de **ejemplo**; faltan los contenidos aprobados de Oami.
+Los tres planes (Cuidado Esencial, Preferencial e Integral) se cargaron a partir de los PDF de coberturas de Oami (versión 03, 01/01/2024); la demo no muestra precios. Las demás preguntas frecuentes (edad, pagos, beneficiarios, baja) siguen siendo de **ejemplo**.
 
 ## Claves y seguridad
 

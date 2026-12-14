@@ -92,7 +92,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600}
   <span class="lbl">Simular que el prospecto no responde:</span>
   <button data-day="1">Día 1</button><button data-day="3">Día 3</button><button data-day="7">Día 7</button>
 </header>
-<div class="disclaimer">Demo con datos de ejemplo. Planes, preguntas frecuentes, asesores y ex asegurados son ficticios y no son contenido aprobado por la aseguradora. El panel de la derecha simula lo que el bot guardaría en Kommo.</div>
+<div class="disclaimer">Demo. Los planes salen de los PDF de coberturas de Oami (sin precios). Las demás preguntas frecuentes, los asesores y los ex asegurados de ejemplo son ficticios y no son contenido aprobado por la aseguradora. El panel de la derecha simula lo que el bot guardaría en Kommo.</div>
 <main>
   <section class="phone">
     <div class="phone-top"><div class="avatar" id="avatar">O</div><div><div class="t1" id="chatTitle">Asistente</div><div class="t2">asistente virtual · en línea</div></div></div>
@@ -164,16 +164,22 @@ const CFG_LABELS = {ASEGURADORA:'Aseguradora',PRODUCTO:'Producto',EDAD_MIN:'Edad
 
 /* ===================== Base de contenido (EJEMPLO) ===================== */
 const PLANES = [
-  {nombre:'Plan Esencial', tipos:['Individual','Familiar'], edadMin:0, edadMax:65, folleto:'Folleto_Plan_Esencial.pdf',
-   cubre:'Consultas médicas, urgencias 24 h, laboratorio e imágenes básicas.', noCubre:'Internación programada ni cirugías de alta complejidad.'},
-  {nombre:'Plan Integral', tipos:['Individual','Familiar'], edadMin:0, edadMax:65, folleto:'Folleto_Plan_Integral.pdf',
-   cubre:'Todo lo del Plan Esencial, más internación, cirugías y maternidad (después de la carencia).', noCubre:'Tratamientos estéticos ni odontología avanzada.'},
-  {nombre:'Plan Familia Plus', tipos:['Familiar'], edadMin:0, edadMax:60, folleto:'Folleto_Plan_Familia_Plus.pdf',
-   cubre:'Cobertura Integral para todo el grupo, pediatría sin límite de consultas y odontología básica.', noCubre:'Integrantes que ingresen con más de 60 años.'}
+  // Datos tomados de los PDF de coberturas de Oami (Versión 03, 01/01/2024). Los montos incluyen IVA.
+  // "Carencia" = columna Vigencia del PDF (días de espera desde el alta).
+  // Los PDF no fijan edades por plan: rigen los límites generales de la configuración (EDAD_MIN / EDAD_MAX).
+  {nombre:'Plan Cuidado Esencial', tipos:['Individual','Familiar'], edadMin:0, edadMax:999, folleto:'Plan_cuidado_ensencial.pdf', paginas:58,
+   cubre:'Consultas ilimitadas con especialistas y urgencias desde el primer día, laboratorio, radiografías, ecografías y tomografías, cirugías e internación (25 días en sala y 5 en terapia), parto y cesárea (carencia de 630 días).',
+   limites:'No incluye resonancias, densitometría, ecografía doppler, centellografías, cardiocirugía ni cirugía torácica, ni consultas de psicología, psiquiatría, nutrición o fonoaudiología. Medicamentos en internación con tope de 600.000 y en urgencias de 100.000.'},
+  {nombre:'Plan Cuidado Preferencial', tipos:['Individual','Familiar'], edadMin:0, edadMax:999, folleto:'Plan_cuidado_preferencial.pdf', paginas:99,
+   cubre:'Consultas con especialistas y urgencias desde el primer día, laboratorio, estudios por imágenes (incluye resonancias, densitometría, ecografía doppler, centellografías), cirugías (incluye cardiocirugía y cirugía torácica), parto y cesárea (carencia de 630 días), prematurez y consultas de psicología y psiquiatría (3 c/u), nutrición (3) y fonoaudiología (2). Internación: 35 días en sala y 15 en terapia.',
+   limites:'Medicamentos en internación con tope de 1.000.000 y en urgencias de 150.000.'},
+  {nombre:'Plan Cuidado Integral', tipos:['Individual','Familiar'], edadMin:0, edadMax:999, folleto:'Plan_cuidado_integral.pdf', paginas:96,
+   cubre:'La cobertura más amplia en internación: 45 días en sala y 20 en terapia. Incluye consultas y urgencias desde el primer día, laboratorio, estudios por imágenes (con resonancias, densitometría, doppler y centellografías), cirugías (con cardiocirugía y cirugía torácica), parto y cesárea (carencia de 630 días), prematurez, psicología y psiquiatría (10 c/u), nutrición (5), fonoaudiología (3) y contraste oral o endovenoso.',
+   limites:'Medicamentos en internación con tope de 2.500.000, en urgencias de 200.000 y contraste de 200.000.'}
 ];
 const FAQ = [
-  {cat:'Cobertura', q:'¿Qué cubre el seguro?', kw:['cubre','cobertura','incluye','que tiene'], a:'Depende del plan. Todos incluyen consultas y urgencias. El Plan Integral suma internación, cirugías y maternidad.'},
-  {cat:'Carencias', q:'¿Desde cuándo puedo usar el seguro?', kw:['carencia','espera','desde cuando','cuando puedo usar','cuando empiezo'], a:'Las consultas y urgencias se usan desde el primer día. Internación y cirugías tienen una carencia de 6 meses, y maternidad de 10 meses.'},
+  {cat:'Cobertura', q:'¿Qué cubre el seguro?', kw:['cubre','cobertura','incluye','que tiene'], a:'Depende del plan. Los tres planes (Cuidado Esencial, Preferencial e Integral) cubren consultas con especialistas, urgencias, laboratorio, estudios, cirugías, internación, parto y cesárea. El Preferencial y el Integral suman resonancias, cardiocirugía y salud mental, y el Integral tiene los días de internación y topes más altos.'},
+  {cat:'Carencias', q:'¿Desde cuándo puedo usar el seguro?', kw:['carencia','espera','desde cuando','cuando puedo usar','cuando empiezo'], a:'Las consultas y urgencias se usan desde el primer día. La pensión en sala tiene una carencia de 90 días en el Esencial y de 60 días en el Preferencial y el Integral. Parto y cesárea tienen una carencia de 630 días en los tres planes. Cada estudio o cirugía tiene su propio plazo, que figura en el detalle del plan.'},
   {cat:'Edad', q:'¿Hasta qué edad puedo ingresar?', kw:['edad','anos','mayor','limite','jubilad'], a:'Se puede ingresar desde el nacimiento hasta los 65 años. El titular tiene que ser mayor de edad.'},
   {cat:'Preexistencias', q:'¿Qué pasa si tengo una enfermedad previa?', kw:['preexist','enfermedad','condicion','diabet','hipertens','previa'], a:'Las preexistencias se declaran al pedir el plan y las evalúa el equipo médico de la aseguradora. Declararlas no significa un rechazo automático.'},
   {cat:'Pagos', q:'¿Cómo se paga?', kw:['pago','pagar','tarjeta','debito','factura','cuota','transferencia'], a:'Se paga en cuotas mensuales por débito automático, transferencia o en bocas de cobranza. El pago siempre se hace por el canal oficial, nunca por este chat.'},
@@ -188,8 +194,8 @@ const OBJECIONES = [
   {id:'bot', label:'No confío en el bot', kw:['no confio','desconfio','persona real','no quiero hablar con un bot','robot']}
 ];
 const EX_ASEGURADOS = {
-  '1234567': {nombre:'María Fernanda González', nacimiento:'14/03/1985', planAnterior:'Plan Integral', baja:'2024'},
-  '3456789': {nombre:'Jorge Ramírez', nacimiento:'02/11/1958', planAnterior:'Plan Esencial', baja:'2023'},
+  '1234567': {nombre:'María Fernanda González', nacimiento:'14/03/1985', planAnterior:'Plan Cuidado Integral', baja:'2024'},
+  '3456789': {nombre:'Jorge Ramírez', nacimiento:'02/11/1958', planAnterior:'Plan Cuidado Esencial', baja:'2023'},
   '9999999': 'TIMEOUT'
 };
 const ETAPAS = ['Contacto inicial','Interesado - Informándose','Interesado - Cotizando','Calificado - Listo para Cotizar','Listo para cerrar'];
@@ -265,11 +271,11 @@ async function say(text, opts={}){
   await sleep(Math.min(1100, 300 + text.length*6));
   t.remove(); addMsg(text,'bot',opts); render();
 }
-async function sendFile(name){
+async function sendFile(name, paginas){
   const t = document.createElement('div'); t.className='typing'; t.textContent='enviando archivo…'; chat.appendChild(t); scroll();
   await sleep(600); t.remove();
   const d = document.createElement('div'); d.className='msg bot';
-  d.innerHTML = `<div class="file"><div class="ic">PDF</div><div><b>${esc(name)}</b><br><small>Folleto oficial · 2 páginas (ejemplo)</small></div></div>`;
+  d.innerHTML = `<div class="file"><div class="ic">PDF</div><div><b>${esc(name)}</b><br><small>Detalle de coberturas${paginas ? ' · ' + paginas + ' páginas' : ''}</small></div></div>`;
   chat.appendChild(d); scroll();
 }
 function disableButtons(){ chat.querySelectorAll('.btns button').forEach(b => b.disabled = true); }
@@ -579,8 +585,8 @@ async function verPlanes(){
   await ask(`Estos son los planes disponibles para tu perfil (${L().tipoPlan || 'todos'}):`, lista.map(p => p.nombre), async nombre => {
     const plan = PLANES.find(p => p.nombre === nombre);
     L().planInteres = plan.nombre; subirInteres(L().interes + 1);
-    await sendFile(plan.folleto);
-    await say(`*${plan.nombre}*\n✅ Cubre: ${plan.cubre}\n❌ No cubre: ${plan.noCubre}\n📄 Condiciones completas: ${C.URL_CONDICIONES}`);
+    await sendFile(plan.folleto, plan.paginas);
+    await say(`*${plan.nombre}*\n✅ Cubre: ${plan.cubre}\n⚠️ A tener en cuenta: ${plan.limites}\n📄 El detalle completo de coberturas, cantidades y carencias está en el PDF.`);
     await ask('¿Querés que te prepare una cotización de este plan?', ['Sí','No, gracias'], async r => {
       if(r === 'Sí'){
         L().intencion = 'Cotizar'; L().menuSinAvance = 0; subirInteres(4);
@@ -633,7 +639,7 @@ async function objecion(o){
   if(o.id === 'caro'){
     L().objeciones.push('Es caro → se mostró qué incluye y se ofreció comparar');
     await say('Entiendo, es una decisión importante para el presupuesto.');
-    await say('El Plan Integral incluye internación y cirugías, que son los gastos que más pesan cuando ocurren. También está el Plan Esencial, más económico, enfocado en consultas y urgencias.');
+    await say('Tenemos tres niveles. El Plan Cuidado Esencial ya cubre consultas, urgencias, cirugías e internación. El Preferencial y el Integral suman resonancias, cardiocirugía, salud mental y topes más altos en internación, que es el gasto que más pesa cuando ocurre.');
     return ask('¿Querés que comparemos los planes?', ['Sí, comparar','No, gracias'], async r => r.startsWith('Sí') ? verPlanes() : menu());
   }
   if(o.id === 'rechazo'){
@@ -652,7 +658,7 @@ async function objecion(o){
   if(o.id === 'pensar'){
     L().objeciones.push('Lo voy a pensar → se envió folleto y resumen');
     await say('Claro, tomate tu tiempo. Te dejo el folleto para que lo tengas a mano.');
-    await sendFile(plan.folleto);
+    await sendFile(plan.folleto, plan.paginas);
     await say(`*${plan.nombre}*: ${plan.cubre}`);
     return ask('¿Te puedo escribir en unos días para ver si te quedó alguna duda?', ['Sí, dale','Prefiero que no'], async r => {
       addTag(r.startsWith('Sí') ? 'Acepta seguimiento' : 'Sin seguimiento');
